@@ -22,6 +22,10 @@ import argparse
 
 def create_csv_sh(parameter, input_file_path, checkpoint_dir):
     df = pd.read_csv(input_file_path)
+    if "SMILES" not in df.columns or "sequence" not in df.columns:
+        print("Input CSV must include 'SMILES' and 'sequence' columns.")
+        return None
+
     smiles_list = df.SMILES
     seq_list = df.sequence
     smiles_list_new = []
@@ -45,9 +49,12 @@ def create_csv_sh(parameter, input_file_path, checkpoint_dir):
             print('Correct your input! Exiting..')
             return None
 
+    if "pdbpath" not in df.columns:
+        df["pdbpath"] = [f"protein_{i}.pdb" for i in range(len(df))]
+
     input_file_new_path = f'{input_file_path[:-4]}_input.csv'
-    df['SMILES'] = smiles_list_new
-    df.to_csv(input_file_new_path)
+    df["SMILES"] = smiles_list_new
+    df.to_csv(input_file_new_path, index=False)
 
     with open('predict.sh', 'w') as f:
         f.write(f'''
